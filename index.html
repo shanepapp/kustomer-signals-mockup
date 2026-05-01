@@ -1,0 +1,1359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kustomer — Rep View with Company Signals</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --nav-bg: #1a1d2e;
+      --nav-icon: #6b7299;
+      --nav-icon-active: #ffffff;
+      --nav-accent: #5c6bc0;
+      --white: #ffffff;
+      --bg: #f5f6fa;
+      --text-primary: #1a1d2e;
+      --text-secondary: #6b7299;
+      --text-muted: #9ea3be;
+      --blue: #4361ee;
+      --blue-mid: #3a56d4;
+      --blue-light: #eef1ff;
+      --green: #2ec4b6;
+      --green-light: #e8faf8;
+      --red: #e63946;
+      --red-light: #fdecea;
+      --orange: #f4a261;
+      --orange-light: #fff4ec;
+      --yellow: #f9c74f;
+      --yellow-light: #fffbec;
+      --border: #e4e6ef;
+      --border-light: #f0f1f8;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,.06);
+      --radius: 8px;
+      --radius-sm: 5px;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text-primary);
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    /* ── NAV RAIL ── */
+    .nav-rail {
+      width: 52px;
+      background: var(--nav-bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 12px 0;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .nav-logo {
+      width: 32px; height: 32px;
+      background: var(--nav-accent);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 12px;
+      color: white; font-weight: 800; font-size: 14px;
+    }
+    .nav-icon {
+      width: 36px; height: 36px; border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; color: var(--nav-icon);
+      position: relative;
+    }
+    .nav-icon:hover { background: rgba(255,255,255,.07); color: var(--nav-icon-active); }
+    .nav-icon.active { background: rgba(255,255,255,.12); color: var(--nav-icon-active); }
+    .nav-icon svg { width: 18px; height: 18px; }
+    .nav-badge {
+      position: absolute; top: 4px; right: 4px;
+      background: var(--red); color: white;
+      font-size: 9px; font-weight: 700;
+      border-radius: 9px; min-width: 14px; height: 14px;
+      display: flex; align-items: center; justify-content: center; padding: 0 3px;
+    }
+    .nav-spacer { flex: 1; }
+    .nav-avatar {
+      width: 30px; height: 30px; border-radius: 50%;
+      background: #e8a87c; display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 700; color: white; cursor: pointer;
+    }
+
+    /* ── CONVERSATION LIST ── */
+    .convo-list {
+      width: 300px;
+      background: var(--white);
+      border-right: 1px solid var(--border);
+      display: flex; flex-direction: column;
+      flex-shrink: 0;
+    }
+    .list-header {
+      padding: 14px 16px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .list-header-top {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .list-title { font-size: 15px; font-weight: 700; }
+    .list-actions { display: flex; gap: 6px; }
+    .icon-btn {
+      width: 26px; height: 26px; border-radius: 5px; border: 1px solid var(--border);
+      background: transparent; display: flex; align-items: center; justify-content: center;
+      cursor: pointer; color: var(--text-secondary);
+    }
+    .icon-btn svg { width: 13px; height: 13px; }
+    .search-bar {
+      display: flex; align-items: center; gap: 6px;
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 6px 10px;
+      color: var(--text-muted); font-size: 12px;
+    }
+    .search-bar svg { width: 12px; height: 12px; flex-shrink: 0; }
+    .list-items { flex: 1; overflow-y: auto; }
+    .list-item {
+      padding: 11px 16px;
+      border-bottom: 1px solid var(--border-light);
+      cursor: pointer;
+      transition: background .1s;
+    }
+    .list-item:hover { background: var(--bg); }
+    .list-item.active { background: var(--blue-light); border-left: 2px solid var(--blue); }
+    .item-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; margin-bottom: 3px; }
+    .item-name { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; }
+    .item-time { font-size: 10px; color: var(--text-muted); flex-shrink: 0; }
+    .item-preview { font-size: 11px; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 4px; }
+    .item-tags { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
+    .chip {
+      font-size: 9px; font-weight: 700; padding: 2px 6px; border-radius: 8px;
+      letter-spacing: .02em;
+    }
+    .chip-blue { background: var(--blue-light); color: var(--blue); }
+    .chip-red { background: var(--red-light); color: var(--red); }
+    .chip-green { background: var(--green-light); color: var(--green); }
+    .chip-gray { background: var(--bg); color: var(--text-secondary); }
+    .chip-orange { background: var(--orange-light); color: #c47730; }
+    .chip-yellow { background: var(--yellow-light); color: #9a7200; }
+    .unread-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--blue); flex-shrink: 0; margin-top: 3px; }
+
+    /* ── MAIN TIMELINE ── */
+    .main-area {
+      flex: 1; display: flex; flex-direction: column; overflow: hidden;
+    }
+    .main-topbar {
+      background: var(--white); border-bottom: 1px solid var(--border);
+      padding: 10px 20px;
+      display: flex; align-items: center; justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .contact-info { display: flex; align-items: center; gap: 10px; }
+    .contact-avatar {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: linear-gradient(135deg, #f4a261, #e07a5f);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 800; color: white; flex-shrink: 0;
+    }
+    .contact-name { font-size: 14px; font-weight: 700; }
+    .contact-company { font-size: 11px; color: var(--text-secondary); display: flex; align-items: center; gap: 5px; }
+    .company-link { color: var(--blue); font-weight: 600; text-decoration: none; }
+    .topbar-right { display: flex; gap: 6px; align-items: center; }
+    .stat-chip {
+      display: flex; align-items: center; gap: 4px;
+      padding: 4px 8px; border-radius: var(--radius-sm);
+      background: var(--bg); border: 1px solid var(--border);
+      font-size: 11px; color: var(--text-secondary);
+    }
+    .stat-chip .val { font-weight: 700; color: var(--text-primary); }
+    .topbar-icon-btn {
+      width: 30px; height: 30px; border-radius: 6px; border: 1px solid var(--border);
+      background: transparent; display: flex; align-items: center; justify-content: center;
+      cursor: pointer; color: var(--text-secondary);
+    }
+    .topbar-icon-btn svg { width: 14px; height: 14px; }
+
+    .timeline { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+
+    /* conversation cards */
+    .convo-card {
+      background: var(--white); border: 1px solid var(--border);
+      border-radius: var(--radius); box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+    .convo-card-header {
+      padding: 12px 16px;
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
+      border-bottom: 1px solid var(--border-light);
+    }
+    .convo-card-title { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+    .convo-card-meta { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; }
+    .convo-card-status {
+      font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 10px;
+      flex-shrink: 0;
+    }
+    .status-waiting { background: var(--orange-light); color: #c47730; }
+    .status-done { background: var(--green-light); color: var(--green); }
+    .convo-card-body { padding: 12px 16px; }
+    .convo-card-body ul { padding-left: 16px; display: flex; flex-direction: column; gap: 4px; }
+    .convo-card-body li { font-size: 12px; color: var(--text-secondary); }
+    .convo-card-body li strong { color: var(--text-primary); font-weight: 600; }
+    .followup { font-size: 11px; font-weight: 700; color: var(--text-primary); margin-top: 8px; }
+    .convo-card-footer {
+      padding: 8px 16px;
+      border-top: 1px solid var(--border-light);
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    }
+    .topic-badge { font-size: 10px; padding: 2px 7px; border-radius: 4px; font-weight: 500; }
+    .topic-chat { background: #e8eeff; color: var(--blue); }
+    .topic-billing { background: #fff0e8; color: #c47730; }
+    .topic-chatbot { background: #f0e8ff; color: #7b2d8b; }
+    .agent-row { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+    .avatar-xs {
+      width: 18px; height: 18px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 8px; font-weight: 700; color: white; flex-shrink: 0;
+    }
+    .agent-name { font-size: 11px; color: var(--text-secondary); }
+
+    /* reply box */
+    .reply-box {
+      background: var(--white); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 12px 16px;
+      display: flex; align-items: center; gap: 10px;
+      color: var(--text-muted); font-size: 12px;
+      cursor: text;
+    }
+    .reply-box svg { width: 14px; height: 14px; flex-shrink: 0; }
+
+    /* ── SIGNALS PANEL ── */
+    .signals-panel {
+      width: 310px;
+      background: var(--white);
+      border-left: 1px solid var(--border);
+      display: flex; flex-direction: column;
+      flex-shrink: 0;
+      position: relative;
+    }
+    .signals-topbar {
+      padding: 0 16px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .signals-topbar-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 0 0;
+    }
+    .signals-topbar-label { font-size: 11px; color: var(--text-muted); }
+    .signals-tabs {
+      display: flex; gap: 0; margin-top: 6px;
+    }
+    .signals-tab {
+      padding: 8px 12px; font-size: 12px; font-weight: 600;
+      color: var(--text-secondary); cursor: pointer;
+      border-bottom: 2px solid transparent; margin-bottom: -1px;
+      display: flex; align-items: center; gap: 5px;
+    }
+    .signals-tab svg { width: 12px; height: 12px; }
+    .signals-tab.active { color: var(--blue); border-bottom-color: var(--blue); }
+    .signals-body-wrap { flex: 1; position: relative; display: flex; flex-direction: column; overflow: hidden; }
+    .signals-body { flex: 1; overflow-y: auto; padding: 14px 16px; }
+
+    /* section blocks */
+    .sig-section { margin-bottom: 18px; }
+    .sig-section-title {
+      font-size: 10px; font-weight: 700; letter-spacing: .07em;
+      text-transform: uppercase; color: var(--text-muted);
+      margin-bottom: 8px; display: flex; align-items: center; gap: 5px;
+    }
+    .sig-section-title svg { width: 11px; height: 11px; }
+
+    /* ── ENGAGEMENT SCORE ── */
+    .score-block {
+      background: linear-gradient(145deg, #1a1d2e 0%, #2c3264 100%);
+      border-radius: var(--radius); padding: 14px;
+      margin-bottom: 18px;
+      position: relative;
+    }
+    .score-eyebrow {
+      font-size: 9px; font-weight: 700; letter-spacing: .1em;
+      text-transform: uppercase; color: rgba(255,255,255,.45);
+      margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between;
+    }
+    .score-eyebrow-right {
+      font-size: 9px; color: rgba(255,255,255,.3);
+      font-weight: 400; letter-spacing: 0; text-transform: none;
+      cursor: pointer; border-radius: 3px;
+      padding: 2px 5px; margin: -2px -5px;
+      transition: color .15s, background .15s;
+      position: relative;
+      display: inline-block;
+      outline: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .score-eyebrow-right:focus { outline: none; }
+    .score-eyebrow-right:hover {
+      color: rgba(255,255,255,.85);
+      background: rgba(255,255,255,.1);
+    }
+    .score-eyebrow-right .calc-tooltip {
+      display: none;
+      position: absolute; top: calc(100% + 8px); right: 0;
+      width: 210px;
+      background: #fff; color: var(--text-primary);
+      border: 1px solid var(--border); border-radius: var(--radius-sm);
+      box-shadow: 0 6px 20px rgba(0,0,0,.12);
+      padding: 10px 12px; z-index: 100;
+      text-transform: none; letter-spacing: 0; font-weight: 400;
+    }
+    .score-eyebrow-right:hover .calc-tooltip { display: block; }
+    .calc-tooltip-title {
+      font-size: 11px; font-weight: 700; color: var(--text-primary);
+      margin-bottom: 7px;
+    }
+    .calc-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 4px 0; border-bottom: 1px solid var(--border-light);
+      font-size: 10px;
+    }
+    .calc-row:last-child { border-bottom: none; }
+    .calc-row-label { color: var(--text-secondary); }
+    .calc-row-weight { font-weight: 700; color: var(--text-primary); }
+    .score-row {
+      display: flex; align-items: center; gap: 10px;
+      margin-bottom: 10px; flex-wrap: wrap;
+    }
+    .score-num {
+      font-size: 48px; font-weight: 800; line-height: 1; flex-shrink: 0;
+      background: linear-gradient(135deg, #7dd3fc, #818cf8);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .score-dims {
+      display: flex; gap: 6px; flex: 1; flex-wrap: wrap; margin-bottom: 10px;
+    }
+    .score-dim {
+      background: rgba(255,255,255,.06); border-radius: 5px;
+      padding: 7px 6px; text-align: center;
+      flex: 1; min-width: 52px;
+    }
+    .score-dim-val { font-size: 14px; font-weight: 700; }
+    .score-dim-val.good { color: #7dd3fc; }
+    .score-dim-val.warn { color: var(--yellow); }
+    .score-dim-val.great { color: #6ee7b7; }
+    .score-dim-label { font-size: 9px; color: rgba(255,255,255,.4); margin-top: 2px; line-height: 1.2; }
+
+    .score-highlights { display: flex; flex-direction: column; gap: 5px; }
+    .score-highlight {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 10px; line-height: 1.45;
+    }
+    .score-highlight-left {
+      display: flex; align-items: center; gap: 5px; color: rgba(255,255,255,.85);
+    }
+    .score-highlight-left em { font-style: normal; font-weight: 700; }
+    .score-highlight-right {
+      color: rgba(255,255,255,.35); font-size: 9px; white-space: nowrap; flex-shrink: 0;
+    }
+
+    /* ── COMPANY OPEN ISSUES ── */
+    .open-issues-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .open-issues-count {
+      font-size: 11px; font-weight: 700;
+      background: var(--blue-light); color: var(--blue);
+      padding: 2px 8px; border-radius: 10px;
+    }
+    .issue-row {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      margin-bottom: 6px;
+      cursor: pointer;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    .issue-row:hover { border-color: var(--blue); box-shadow: 0 0 0 2px var(--blue-light); }
+    .issue-row-top { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+    .issue-id { font-size: 10px; font-weight: 700; color: var(--blue); }
+    .issue-title { font-size: 11px; font-weight: 600; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .issue-row-bottom { display: flex; align-items: center; gap: 5px; }
+    .issue-assignee { display: flex; align-items: center; gap: 4px; font-size: 10px; color: var(--text-muted); }
+    .breach-pill {
+      font-size: 9px; font-weight: 700; padding: 1px 5px; border-radius: 6px;
+      background: var(--red-light); color: var(--red); margin-left: auto;
+      display: flex; align-items: center; gap: 2px;
+    }
+    .open-pill {
+      font-size: 9px; font-weight: 700; padding: 1px 5px; border-radius: 6px;
+      background: var(--blue-light); color: var(--blue); margin-left: auto;
+    }
+    .snoozed-pill {
+      font-size: 9px; font-weight: 700; padding: 1px 5px; border-radius: 6px;
+      background: var(--yellow-light); color: #9a7200; margin-left: auto;
+      display: flex; align-items: center; gap: 2px;
+    }
+    .issue-age { font-size: 10px; color: var(--text-muted); }
+
+    /* ── RECOMMENDED ACTIONS ── */
+    .rec-item {
+      display: flex; gap: 8px;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      margin-bottom: 7px;
+      cursor: pointer;
+      transition: border-color .15s;
+    }
+    .rec-item:hover { border-color: var(--blue); }
+    .rec-icon {
+      width: 24px; height: 24px; border-radius: 5px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; margin-top: 1px;
+    }
+    .rec-icon svg { width: 12px; height: 12px; }
+    .rec-icon.warn { background: var(--red-light); color: var(--red); }
+    .rec-icon.info { background: var(--blue-light); color: var(--blue); }
+    .rec-icon.ok { background: var(--green-light); color: var(--green); }
+    .rec-body {}
+    .rec-title { font-size: 11px; font-weight: 700; margin-bottom: 2px; }
+    .rec-desc { font-size: 11px; color: var(--text-secondary); line-height: 1.45; }
+    .rec-link { font-size: 10px; color: var(--blue); margin-top: 4px; display: block; font-weight: 500; }
+
+    /* ── COLLAPSIBLE SIGNAL CARDS ── */
+    .sig-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 8px;
+      overflow: hidden;
+    }
+    .sig-card-header {
+      display: flex; align-items: center; gap: 8px;
+      padding: 10px 12px;
+      cursor: pointer;
+      user-select: none;
+      background: var(--white);
+      transition: background .12s;
+    }
+    .sig-card-header:hover { background: var(--bg); }
+    .sig-card-chevron {
+      width: 14px; height: 14px; flex-shrink: 0;
+      color: var(--text-muted); transition: transform .2s ease;
+    }
+    .sig-card.open .sig-card-chevron { transform: rotate(90deg); }
+    .sig-card-icon {
+      width: 18px; height: 18px; flex-shrink: 0; color: var(--text-secondary);
+    }
+    .sig-card-label {
+      font-size: 12px; font-weight: 700; flex: 1; color: var(--text-primary);
+    }
+    .sig-card-body {
+      display: none;
+      padding: 4px 12px 12px;
+      border-top: 1px solid var(--border);
+      background: var(--white);
+    }
+    .sig-card.open .sig-card-body { display: block; }
+
+    /* content inside cards */
+    .sig-subhead {
+      font-size: 10px; color: var(--text-muted); margin: 10px 0 4px;
+      display: flex; align-items: center; gap: 4px;
+    }
+    .sig-subhead svg { width: 11px; height: 11px; }
+    .sig-para {
+      font-size: 11px; color: var(--text-secondary); line-height: 1.55;
+    }
+    .sig-para a {
+      color: var(--blue); text-decoration: none; font-weight: 500;
+      background: var(--blue-light); padding: 0 4px; border-radius: 3px;
+    }
+    .sig-para a:hover { text-decoration: underline; }
+    .sig-action-list { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+    .sig-action {
+      border: 1px solid var(--border); border-radius: var(--radius-sm);
+      padding: 8px 10px; display: flex; gap: 8px; align-items: flex-start;
+      cursor: pointer; transition: border-color .15s, box-shadow .15s;
+    }
+    .sig-action:hover { border-color: var(--blue); box-shadow: 0 0 0 2px var(--blue-light); }
+    .sig-action-dot {
+      width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; margin-top: 4px;
+    }
+    .sig-action-dot.warn { background: var(--red); }
+    .sig-action-dot.info { background: var(--blue); }
+    .sig-action-text { font-size: 11px; color: var(--text-secondary); line-height: 1.5; }
+    .sig-action-text a {
+      color: var(--blue); text-decoration: none; font-weight: 500;
+      background: var(--blue-light); padding: 0 4px; border-radius: 3px;
+    }
+    .sig-action-text a:hover { text-decoration: underline; }
+
+    /* health rows inside cards */
+    .health-item {
+      display: flex; align-items: center; gap: 8px;
+      padding: 6px 0; border-bottom: 1px solid var(--border-light);
+      font-size: 11px;
+    }
+    .health-item:last-child { border-bottom: none; }
+    .health-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+    .health-dot.g { background: var(--green); }
+    .health-dot.y { background: var(--yellow); }
+    .health-dot.r { background: var(--red); }
+    .health-key { flex: 1; color: var(--text-primary); }
+    .health-val { color: var(--text-muted); font-size: 10px; font-weight: 500; text-align: right; }
+
+    /* ── RESIZE HANDLE ── */
+    .resize-handle {
+      width: 5px;
+      flex-shrink: 0;
+      cursor: col-resize;
+      background: transparent;
+      position: relative;
+      transition: background .15s;
+      z-index: 10;
+    }
+    .resize-handle::after {
+      content: '';
+      position: absolute;
+      inset: 0 -2px;
+      border-left: 1px solid var(--border);
+      transition: border-color .15s;
+    }
+    .resize-handle:hover::after,
+    .resize-handle.dragging::after {
+      border-left: 2px solid var(--blue);
+    }
+    .resize-handle.dragging { background: var(--blue-light); }
+
+    /* ── VIEW ALL BUTTON ── */
+    .view-all-btn {
+      display: flex; align-items: center; justify-content: center; gap: 4px;
+      width: 100%; margin-top: 8px;
+      padding: 7px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); background: transparent;
+      font-size: 11px; font-weight: 600; color: var(--blue);
+      cursor: pointer; transition: background .15s, border-color .15s;
+    }
+    .view-all-btn:hover { background: var(--blue-light); border-color: var(--blue); }
+
+    /* ── ALL CONVERSATIONS OVERLAY ── */
+    .all-convos-overlay {
+      display: none;
+      position: absolute; inset: 0;
+      background: var(--white);
+      flex-direction: column;
+      z-index: 20;
+    }
+    .all-convos-overlay.visible { display: flex; }
+    .all-convos-header {
+      display: flex; align-items: center; gap: 10px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .back-btn {
+      display: flex; align-items: center; gap: 3px;
+      background: transparent; border: none;
+      font-size: 12px; font-weight: 600; color: var(--blue);
+      cursor: pointer; padding: 0;
+    }
+    .back-btn:hover { text-decoration: underline; }
+    .all-convos-title {
+      font-size: 13px; font-weight: 700; color: var(--text-primary);
+    }
+    .all-convos-filters {
+      display: flex; gap: 5px; padding: 10px 16px;
+      border-bottom: 1px solid var(--border); flex-shrink: 0;
+    }
+    .filter-chip {
+      font-size: 11px; font-weight: 600; padding: 3px 10px;
+      border-radius: 10px; border: 1px solid var(--border);
+      cursor: pointer; color: var(--text-secondary);
+      transition: background .12s, border-color .12s, color .12s;
+    }
+    .filter-chip:hover { border-color: var(--blue); color: var(--blue); }
+    .filter-chip.filter-active { background: var(--blue); border-color: var(--blue); color: white; }
+    .all-convos-list { flex: 1; overflow-y: auto; padding: 4px 0 16px; }
+    .ac-section-label {
+      padding: 8px 16px 4px;
+      font-size: 10px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: .06em; color: var(--text-muted);
+    }
+    .ac-row {
+      display: flex; align-items: center; gap: 8px;
+      padding: 8px 16px; border-bottom: 1px solid var(--border-light);
+      cursor: pointer; transition: background .1s;
+    }
+    .ac-row:hover { background: var(--bg); }
+    .ac-row-main { flex: 1; min-width: 0; }
+    .ac-title {
+      font-size: 11px; font-weight: 600; color: var(--text-primary);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      margin-bottom: 3px;
+    }
+    .ac-meta {
+      display: flex; align-items: center; gap: 4px;
+      font-size: 10px; color: var(--text-muted);
+    }
+    .chip-resolved {
+      font-size: 9px; font-weight: 700; padding: 1px 6px; border-radius: 6px;
+      background: var(--green-light); color: var(--green); flex-shrink: 0;
+    }
+
+    /* scrollbar */
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  </style>
+</head>
+<body>
+
+<!-- NAV RAIL -->
+<nav class="nav-rail">
+  <div class="nav-logo">K</div>
+  <div class="nav-icon">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
+  </div>
+  <div class="nav-icon active">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+    <span class="nav-badge">29</span>
+  </div>
+  <div class="nav-icon">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+  </div>
+  <div class="nav-icon">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+  </div>
+  <div class="nav-icon">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+  </div>
+  <div class="nav-spacer"></div>
+  <div class="nav-avatar">SP</div>
+</nav>
+
+<!-- CONVERSATION LIST -->
+<aside class="convo-list">
+  <div class="list-header">
+    <div class="list-header-top">
+      <div class="list-title">Inbox</div>
+      <div class="list-actions">
+        <button class="icon-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+        <button class="icon-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="search-bar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      Search conversations…
+    </div>
+  </div>
+  <div class="list-items">
+
+    <div class="list-item active">
+      <div class="item-top">
+        <span class="item-name">Re: Closed conversations by DG with no...</span>
+        <span class="item-time">4h ago</span>
+      </div>
+      <div class="item-preview">Inquired about configuration to ensure conversation type...</div>
+      <div class="item-tags">
+        <span class="chip chip-orange">Waiting on client</span>
+        <span class="chip chip-red">6 days ago</span>
+        <span class="chip chip-gray">Tier 4</span>
+      </div>
+    </div>
+
+    <div class="list-item">
+      <div class="item-top">
+        <span class="item-name">CSAT surveys are not being sent to chat originate</span>
+        <span class="item-time">43d ago</span>
+      </div>
+      <div class="item-preview">Inquired about CSAT surveys not being sent for DG chats...</div>
+      <div class="item-tags">
+        <span class="chip chip-green">Done</span>
+        <span class="chip chip-red">Breached</span>
+      </div>
+    </div>
+
+    <div class="list-item">
+      <div class="item-top">
+        <span class="item-name">Re: Kustomer Invoice INV00034567 is attached</span>
+        <span class="item-time">11d ago</span>
+      </div>
+      <div class="item-preview">Inquired about invoice INV00034567 for $49,688.83...</div>
+      <div class="item-tags">
+        <span class="chip chip-green">Done</span>
+        <span class="chip chip-red">Breached</span>
+        <span class="chip chip-gray">Billing</span>
+      </div>
+    </div>
+
+    <div class="list-item">
+      <div class="item-top">
+        <span class="item-name">Wondering why our queue volume is different in the...</span>
+        <span class="item-time">55d ago</span>
+      </div>
+      <div class="item-preview">Thanks, you too!</div>
+      <div class="item-tags">
+        <span class="chip chip-green">Done</span>
+      </div>
+    </div>
+
+    <div class="list-item">
+      <div class="item-top">
+        <span class="item-name">When does the Assistant ID for a...</span>
+        <span class="item-time">79d ago</span>
+      </div>
+      <div class="item-preview">Design team is reverting the UI to show public IDs...</div>
+      <div class="item-tags">
+        <span class="chip chip-green">Done</span>
+        <span class="chip chip-gray">Dev Issue</span>
+      </div>
+    </div>
+
+  </div>
+</aside>
+
+<!-- MAIN TIMELINE -->
+<main class="main-area">
+  <div class="main-topbar">
+    <div class="contact-info">
+      <div class="contact-avatar">LY</div>
+      <div>
+        <div class="contact-name">Pam Halpert</div>
+        <div class="contact-company">
+          <a href="#" class="company-link">Acme, Inc.</a>
+          · Org Owner
+          <span style="color:var(--border);">·</span>
+          <span style="color:var(--text-muted); font-size:10px;">ARR $49,680</span>
+        </div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="stat-chip"><span class="val">4.8</span> CSAT</div>
+      <div class="stat-chip"><span class="val">29</span> lifetime convos</div>
+      <div class="stat-chip" style="border-color:var(--red); color:var(--red);"><span class="val" style="color:var(--red);">1</span> SLA breached</div>
+      <button class="topbar-icon-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="timeline">
+
+    <!-- CONVO CARD 1 -->
+    <div class="convo-card">
+      <div class="convo-card-header">
+        <div>
+          <div class="convo-card-title">Re: Closed conversations by DG with no conversation type</div>
+          <div class="convo-card-meta">
+            <span class="chip chip-gray">chat settings</span>
+            <span class="chip chip-gray">conversation type</span>
+            <span class="chip chip-blue">Digital Genius</span>
+            <span class="chip chip-gray">business rule</span>
+          </div>
+        </div>
+        <span class="convo-card-status status-waiting">Waiting on client</span>
+      </div>
+      <div class="convo-card-body">
+        <ul>
+          <li>Inquired about configuration to ensure conversation type selection before marking conversations as done for Digital Genius chats</li>
+          <li>Agent investigated automation causing conversations to be marked done without conversation type selection and implemented a business rule workaround</li>
+          <li>Provided search query and bulk action instructions for handling previous conversations and confirmed business rule functionality</li>
+          <li>Conversation resolved; their tone was neutral and professional throughout</li>
+        </ul>
+        <div class="followup">· Follow-ups complete.</div>
+      </div>
+      <div class="convo-card-footer">
+        <span class="topic-badge topic-chat">chat settings</span>
+        <span style="font-size:10px; color:var(--text-muted);">4 hours ago</span>
+        <span class="chip chip-red">6 days ago</span>
+        <span class="chip chip-gray">CS Forward</span>
+        <span class="chip chip-orange">Tier 4</span>
+        <div class="agent-row">
+          <div class="avatar-xs" style="background:#5c6bc0">HA</div>
+          <span class="agent-name">Hugo A.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONVO CARD 2 -->
+    <div class="convo-card">
+      <div class="convo-card-header">
+        <div>
+          <div class="convo-card-title">CSAT surveys are not being sent to chats originate</div>
+          <div class="convo-card-meta">
+            <span class="chip chip-blue">CSAT surveys</span>
+            <span class="chip chip-gray">Digital Genius</span>
+            <span class="chip chip-gray">AI-to-Kustomer</span>
+            <span class="chip chip-gray">implementation changes</span>
+          </div>
+        </div>
+        <span class="convo-card-status status-done">✓ Done</span>
+      </div>
+      <div class="convo-card-body">
+        <ul>
+          <li>Inquired about CSAT surveys not being sent for chats initiated through the Digital Genius chatbot, concerned about the impact of missing data on their business</li>
+          <li>Agent provided troubleshooting steps, connected them with a live agent for further configuration support, and shared a guide for implementing the AI-to-Kustomer handoff</li>
+          <li>A call was scheduled with relevant parties to discuss the implementation of recommended changes</li>
+          <li>Tone remained neutral throughout the conversation</li>
+          <li>Follow-up actions include monitoring the engineering team's progress and confirming implementation of changes</li>
+        </ul>
+      </div>
+      <div class="convo-card-footer">
+        <span class="topic-badge topic-chatbot">chatbot configuration</span>
+        <span style="font-size:10px; color:var(--text-muted);">3/16/2026</span>
+        <span class="chip chip-red">Breached</span>
+        <span class="chip chip-gray">Dev Issue</span>
+        <span class="chip chip-orange">Tier 3</span>
+        <span class="chip chip-green">CSAT</span>
+        <div class="agent-row">
+          <div class="avatar-xs" style="background:#e07a5f">NJ</div>
+          <span class="agent-name">Nick J.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONVO CARD 3 -->
+    <div class="convo-card">
+      <div class="convo-card-header">
+        <div>
+          <div class="convo-card-title">Re: Kustomer Invoice INV00034567 is attached</div>
+          <div class="convo-card-meta">
+            <span class="chip chip-gray">invoice inquiry</span>
+            <span class="chip chip-gray">overdue invoice</span>
+            <span class="chip chip-gray">resolution</span>
+          </div>
+        </div>
+        <span class="convo-card-status status-done">✓ Done</span>
+      </div>
+      <div class="convo-card-body">
+        <ul>
+          <li>Inquired about invoice <strong>INV00034567</strong> for <strong>$49,688.83</strong> due by 3/2/2026</li>
+          <li>Agent acknowledged the billing inquiry and initiated assignment of a billing specialist for further assistance</li>
+          <li>Conversation resolved; their tone was neutral throughout</li>
+          <li>Follow-up required once billing specialist provides investigation update for invoice INV00034567</li>
+          <li><strong>Company Arr: 49680</strong> — Customer Tier: <strong>Tier 4</strong></li>
+        </ul>
+      </div>
+      <div class="convo-card-footer">
+        <span class="topic-badge topic-billing">invoice management</span>
+        <span style="font-size:10px; color:var(--text-muted);">2 hours ago</span>
+        <span class="chip chip-red">Breached</span>
+        <span class="chip chip-gray">+7 days</span>
+        <span class="chip chip-gray">Billing</span>
+        <div class="agent-row">
+          <div class="avatar-xs" style="background:#f4a261">JE</div>
+          <span class="agent-name">Josh E.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reply stub -->
+  </div>
+</main>
+
+<!-- RESIZE HANDLE -->
+<div class="resize-handle" id="resizeHandle"></div>
+
+<!-- SIGNALS PANEL -->
+<aside class="signals-panel" id="signalsPanel">
+  <div class="signals-topbar">
+    <div class="signals-tabs">
+      <div class="signals-tab">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        Copilot
+      </div>
+      <div class="signals-tab">Insights</div>
+      <div class="signals-tab active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        Signals
+      </div>
+    </div>
+  </div>
+
+  <div class="signals-body-wrap">
+  <div class="signals-body">
+
+    <!-- ENGAGEMENT SCORE -->
+    <div class="score-block">
+      <div class="score-eyebrow">
+        Acme, Inc. Engagement Score
+        <div class="score-eyebrow-right">ⓘ
+          <div class="calc-tooltip">
+            <div class="calc-tooltip-title">Score Calculation</div>
+            <div class="calc-row">
+              <span class="calc-row-label">First response SLA</span>
+              <span class="calc-row-weight">40%</span>
+            </div>
+            <div class="calc-row">
+              <span class="calc-row-label">Resolution speed</span>
+              <span class="calc-row-weight">35%</span>
+            </div>
+            <div class="calc-row">
+              <span class="calc-row-label">Customer satisfaction</span>
+              <span class="calc-row-weight">25%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="score-row">
+        <div class="score-dims">
+          <div class="score-dim">
+            <div class="score-dim-val good">82%</div>
+            <div class="score-dim-label">Response Rate</div>
+          </div>
+          <div class="score-dim">
+            <div class="score-dim-val warn">67%</div>
+            <div class="score-dim-label">SLA Met</div>
+          </div>
+          <div class="score-dim">
+            <div class="score-dim-val great">4.8★</div>
+            <div class="score-dim-label">CSAT</div>
+          </div>
+        </div>
+      </div>
+      <div class="score-highlights">
+        <div class="score-highlight">
+          <span class="score-highlight-left"><em>4</em> new conversations</span>
+          <span class="score-highlight-right">past 7 days</span>
+        </div>
+        <div class="score-highlight">
+          <span class="score-highlight-left"><em>2</em> open, <em>1</em> snoozed</span>
+          <span class="score-highlight-right">right now</span>
+        </div>
+        <div class="score-highlight">
+          <span class="score-highlight-left">CSAT <em>4.8</em></span>
+          <span class="score-highlight-right">past 7 days</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- OPEN ISSUES AT THIS COMPANY -->
+    <div class="sig-section">
+      <div class="sig-section-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+        Open at Acme, Inc.
+        <span class="open-issues-count" style="margin-left:auto; font-size:9px;">2 open · 1 snoozed</span>
+      </div>
+
+      <div class="issue-row">
+        <div class="issue-row-top">
+          <span class="issue-title">Re: Closed conversations by DG with no conversation type</span>
+        </div>
+        <div class="issue-row-bottom">
+          <div class="issue-assignee">
+            <div class="avatar-xs" style="background:#5c6bc0">HA</div>
+            Hugo A.
+          </div>
+          <span class="issue-age">· 18d old</span>
+          <span class="breach-pill">⚑ Breached</span>
+        </div>
+      </div>
+
+      <div class="issue-row">
+        <div class="issue-row-top">
+          <span class="issue-title">Messages in chat send twice</span>
+        </div>
+        <div class="issue-row-bottom">
+          <div class="issue-assignee">
+            <div class="avatar-xs" style="background:#43aa8b">NJ</div>
+            Nick J.
+          </div>
+          <span class="issue-age">· 4d old</span>
+          <span class="open-pill">Open</span>
+        </div>
+      </div>
+
+      <div class="issue-row">
+        <div class="issue-row-top">
+          <span class="issue-title">Re: Kustomer Invoice INV00034567 is attached</span>
+        </div>
+        <div class="issue-row-bottom">
+          <div class="issue-assignee">
+            <div class="avatar-xs" style="background:#f4a261">JE</div>
+            Josh E.
+          </div>
+          <span class="issue-age">· 7d old</span>
+          <span class="snoozed-pill">
+            <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+            Snoozed
+          </span>
+        </div>
+      </div>
+
+      <button class="view-all-btn" onclick="showAllConversations()">
+        View all conversations
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </div>
+
+    <!-- RECOMMENDED ACTIONS -->
+    <div class="sig-section">
+      <div class="sig-section-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        Recommended Actions
+      </div>
+
+      <div class="rec-item">
+        <div class="rec-icon warn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        </div>
+        <div class="rec-body">
+          <div class="rec-title">Follow up on "Re: Closed conversations by DG wi..."</div>
+          <div class="rec-desc">Customer was waiting for engineering team progress on satisfaction response endpoints.</div>
+          <a class="rec-link" href="#">→ View conversation</a>
+        </div>
+      </div>
+
+      <div class="rec-item">
+        <div class="rec-icon info">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+        </div>
+        <div class="rec-body">
+          <div class="rec-title">Confirm resolution of Assistant ID display bug</div>
+          <div class="rec-desc">Design team was reverting the UI to show public IDs correctly — verify shipped.</div>
+          <a class="rec-link" href="#">→ Check dev ticket</a>
+        </div>
+      </div>
+
+      <div class="rec-item">
+        <div class="rec-icon ok">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        </div>
+        <div class="rec-body">
+          <div class="rec-title">Proactive implementation roadmap check-in</div>
+          <div class="rec-desc">Lisa is coordinating multiple integrations. A sync would reduce recurring support volume.</div>
+          <a class="rec-link" href="#">→ Schedule meeting</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- KEY INSIGHTS -->
+    <div class="sig-card open" id="card-insights">
+      <div class="sig-card-header" onclick="toggleCard('card-insights')">
+        <svg class="sig-card-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+        <svg class="sig-card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6M10 22h4M12 2a7 7 0 00-4 12.74V17a1 1 0 001 1h6a1 1 0 001-1v-2.26A7 7 0 0012 2z"/></svg>
+        <span class="sig-card-label">Key Insights &amp; Next Steps</span>
+      </div>
+      <div class="sig-card-body">
+
+        <div class="sig-subhead">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
+          Account Profile
+        </div>
+        <p class="sig-para">Acme, Inc. is a Tier 4 account ($49,680 ARR) actively adopting advanced features: AI-to-Kustomer handoff, CSAT automation, and spam filter configuration. No AE is currently assigned, creating a coverage gap.</p>
+
+        <div class="sig-subhead">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          Support Pattern
+        </div>
+        <p class="sig-para">Recent tickets concentrate on chatbot configuration and integration stability. Multiple conversations involve cross-functional coordination with Digital Genius, suggesting dependency on third-party API reliability.</p>
+
+        <div class="sig-subhead">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+          Recommended Actions
+        </div>
+        <div class="sig-action-list">
+          <div class="sig-action">
+            <div class="sig-action-dot warn"></div>
+            <span class="sig-action-text">Follow up with Hugo on <a href="#">Re: Closed conversations by DG with no conversation type</a> — SLA breached, engineering update pending.</span>
+          </div>
+          <div class="sig-action">
+            <div class="sig-action-dot info"></div>
+            <span class="sig-action-text">Confirm the Assistant ID display fix shipped — design team was reverting the UI to show public IDs correctly.</span>
+          </div>
+          <div class="sig-action">
+            <div class="sig-action-dot info"></div>
+            <span class="sig-action-text">Assign an AE to this account to reduce renewal and expansion risk.</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ACCOUNT HEALTH -->
+    <div class="sig-card" id="card-health">
+      <div class="sig-card-header" onclick="toggleCard('card-health')">
+        <svg class="sig-card-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+        <svg class="sig-card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+        <span class="sig-card-label">Account Health &amp; Engagement</span>
+      </div>
+      <div class="sig-card-body">
+        <div style="margin-top:6px;">
+          <div class="health-item">
+            <div class="health-dot y"></div>
+            <span class="health-key">Engagement level</span>
+            <span class="health-val">High</span>
+          </div>
+          <div class="health-item">
+            <div class="health-dot g"></div>
+            <span class="health-key">Sentiment &amp; tone</span>
+            <span class="health-val">Neutral → Positive</span>
+          </div>
+          <div class="health-item">
+            <div class="health-dot y"></div>
+            <span class="health-key">SLA compliance</span>
+            <span class="health-val">1 breached</span>
+          </div>
+          <div class="health-item">
+            <div class="health-dot g"></div>
+            <span class="health-key">Avg. first response</span>
+            <span class="health-val">6.2 hrs</span>
+          </div>
+          <div class="health-item">
+            <div class="health-dot r"></div>
+            <span class="health-key">Oldest open issue</span>
+            <span class="health-val">18 days</span>
+          </div>
+          <div class="health-item">
+            <div class="health-dot r"></div>
+            <span class="health-key">AE coverage</span>
+            <span class="health-val" style="color:var(--red);">Unassigned</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- COMMUNICATION PATTERNS -->
+    <div class="sig-card" id="card-comms">
+      <div class="sig-card-header" onclick="toggleCard('card-comms')">
+        <svg class="sig-card-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+        <svg class="sig-card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+        <span class="sig-card-label">Communication Patterns</span>
+      </div>
+      <div class="sig-card-body">
+
+        <div class="sig-subhead">Topic Clusters</div>
+        <p class="sig-para">Conversations cluster around three areas: (1) <a href="#">chatbot configuration &amp; DG integration</a>, (2) <a href="#">CSAT delivery and survey gaps</a>, and (3) billing and invoice management. Pattern suggests active feature adoption with recurring integration friction.</p>
+
+        <div class="sig-subhead">Tone &amp; Responsiveness</div>
+        <p class="sig-para">Contacts maintain a professional, collaborative tone. No escalation patterns or frustration signals detected. Customers respond well to technical workarounds and detailed documentation.</p>
+
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ALL CONVERSATIONS OVERLAY -->
+  <div class="all-convos-overlay" id="allConvosOverlay">
+    <div class="all-convos-header">
+      <button class="back-btn" onclick="hideAllConversations()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+        Back
+      </button>
+      <span class="all-convos-title">All Acme, Inc. Conversations</span>
+    </div>
+
+    <div class="all-convos-filters">
+      <span class="filter-chip filter-active" onclick="filterConvos('all', this)">All</span>
+      <span class="filter-chip" onclick="filterConvos('open', this)">Open</span>
+      <span class="filter-chip" onclick="filterConvos('snoozed', this)">Snoozed</span>
+      <span class="filter-chip" onclick="filterConvos('resolved', this)">Resolved</span>
+    </div>
+
+    <div class="all-convos-list">
+
+      <!-- open/snoozed -->
+      <div class="ac-section-label" data-section="open snoozed">Open &amp; Snoozed</div>
+
+      <div class="ac-row" data-status="open">
+        <div class="ac-row-main">
+          <div class="ac-title">Re: Closed conversations by DG with no conversation type</div>
+          <div class="ac-meta">
+            <div class="avatar-xs" style="background:#5c6bc0">HA</div>
+            Hugo A. · 18d old
+          </div>
+        </div>
+        <span class="breach-pill">⚑ Breached</span>
+      </div>
+
+      <div class="ac-row" data-status="open">
+        <div class="ac-row-main">
+          <div class="ac-title">Messages in chat send twice</div>
+          <div class="ac-meta">
+            <div class="avatar-xs" style="background:#43aa8b">NJ</div>
+            Nick J. · 4d old
+          </div>
+        </div>
+        <span class="open-pill">Open</span>
+      </div>
+
+      <div class="ac-row" data-status="snoozed">
+        <div class="ac-row-main">
+          <div class="ac-title">Re: Kustomer Invoice INV00034567 is attached</div>
+          <div class="ac-meta">
+            <div class="avatar-xs" style="background:#f4a261">JE</div>
+            Josh E. · 7d old
+          </div>
+        </div>
+        <span class="snoozed-pill" style="margin-left:0">
+          <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+          Snoozed
+        </span>
+      </div>
+
+      <!-- resolved -->
+      <div class="ac-section-label" data-section="resolved" style="margin-top:10px;">Resolved</div>
+
+      <div class="ac-row" data-status="resolved">
+        <div class="ac-row-main">
+          <div class="ac-title">CSAT surveys are not being sent to chats originate</div>
+          <div class="ac-meta"><div class="avatar-xs" style="background:#e07a5f">NJ</div> Nick J. · 43d ago</div>
+        </div>
+        <span class="chip-resolved">Resolved</span>
+      </div>
+
+      <div class="ac-row" data-status="resolved">
+        <div class="ac-row-main">
+          <div class="ac-title">Wondering why our queue volume is different</div>
+          <div class="ac-meta"><div class="avatar-xs" style="background:#a8dadc">A</div> Amanda · 55d ago</div>
+        </div>
+        <span class="chip-resolved">Resolved</span>
+      </div>
+
+      <div class="ac-row" data-status="resolved">
+        <div class="ac-row-main">
+          <div class="ac-title">When does the Assistant ID for a customer assistant...</div>
+          <div class="ac-meta"><div class="avatar-xs" style="background:#5c6bc0">HA</div> Hugo A. · 79d ago</div>
+        </div>
+        <span class="chip-resolved">Resolved</span>
+      </div>
+
+      <div class="ac-row" data-status="resolved">
+        <div class="ac-row-main">
+          <div class="ac-title">Re: Kustomer Invoice INV00035353 is attached</div>
+          <div class="ac-meta"><div class="avatar-xs" style="background:#f9c74f; color:#333">CJ</div> Cortni J. · 56d ago</div>
+        </div>
+        <span class="chip-resolved">Resolved</span>
+      </div>
+
+      <div class="ac-row" data-status="resolved">
+        <div class="ac-row-main">
+          <div class="ac-title">Hi there — wondering why some emails are not being received</div>
+          <div class="ac-meta"><div class="avatar-xs" style="background:#9b5de5">J</div> Judee · 91d ago</div>
+        </div>
+        <span class="chip-resolved">Resolved</span>
+      </div>
+
+      <div class="ac-row" data-status="resolved">
+        <div class="ac-row-main">
+          <div class="ac-title">Acme, Inc. | UI Issue</div>
+          <div class="ac-meta"><div class="avatar-xs" style="background:#5c6bc0">HA</div> Hugo A. · 87d ago</div>
+        </div>
+        <span class="chip-resolved">Resolved</span>
+      </div>
+
+      <div class="ac-row" data-status="resolved">
+        <div class="ac-row-main">
+          <div class="ac-title">Hi team — we're seeing an issue with chats being dropped</div>
+          <div class="ac-meta"><div class="avatar-xs" style="background:#a8dadc">A</div> Amanda · 53d ago</div>
+        </div>
+        <span class="chip-resolved">Resolved</span>
+      </div>
+
+      <div class="ac-row" data-status="resolved">
+        <div class="ac-row-main">
+          <div class="ac-title">Hello there, is there any business rule reporting?</div>
+          <div class="ac-meta"><div class="avatar-xs" style="background:#6c757d">KS</div> Kustomer Support · 78d ago</div>
+        </div>
+        <span class="chip-resolved">Resolved</span>
+      </div>
+
+      <div class="ac-row" data-status="resolved">
+        <div class="ac-row-main">
+          <div class="ac-title">Microphone Usage Bug</div>
+          <div class="ac-meta"><div class="avatar-xs" style="background:#4cc9f0">TP</div> Tiffany P. · 103d ago</div>
+        </div>
+        <span class="chip-resolved">Resolved</span>
+      </div>
+
+      <div class="ac-row" data-status="resolved">
+        <div class="ac-row-main">
+          <div class="ac-title">Email did not come through to Kustomer platform</div>
+          <div class="ac-meta"><div class="avatar-xs" style="background:#a8dadc">A</div> Amanda · 113d ago</div>
+        </div>
+        <span class="chip-resolved">Resolved</span>
+      </div>
+
+    </div>
+  </div>
+</div>
+</aside>
+
+<script>
+  function toggleCard(id) {
+    document.getElementById(id).classList.toggle('open');
+  }
+
+  function showAllConversations() {
+    document.getElementById('allConvosOverlay').classList.add('visible');
+  }
+
+  function hideAllConversations() {
+    document.getElementById('allConvosOverlay').classList.remove('visible');
+  }
+
+  function filterConvos(filter, chip) {
+    // update active chip
+    document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('filter-active'));
+    chip.classList.add('filter-active');
+
+    // show/hide rows
+    document.querySelectorAll('.ac-row').forEach(row => {
+      const status = row.dataset.status;
+      row.style.display = (filter === 'all' || status === filter) ? '' : 'none';
+    });
+
+    // show/hide section labels
+    document.querySelectorAll('[data-section]').forEach(label => {
+      const sections = label.dataset.section.split(' ');
+      const visible = filter === 'all' || sections.includes(filter);
+      label.style.display = visible ? '' : 'none';
+    });
+  }
+
+  const handle = document.getElementById('resizeHandle');
+  const panel  = document.getElementById('signalsPanel');
+  const MIN_W  = 220;
+  const MAX_W  = 600;
+
+  let startX, startW;
+
+  handle.addEventListener('mousedown', e => {
+    e.preventDefault();
+    startX = e.clientX;
+    startW = panel.getBoundingClientRect().width;
+    handle.classList.add('dragging');
+    document.body.style.cursor = 'col-resize';
+    document.body.style.userSelect = 'none';
+
+    const onMove = e => {
+      const delta = startX - e.clientX; // dragging left = bigger panel
+      const newW  = Math.min(MAX_W, Math.max(MIN_W, startW + delta));
+      panel.style.width = newW + 'px';
+    };
+
+    const onUp = () => {
+      handle.classList.remove('dragging');
+      document.body.style.cursor = '';
+      document.body.style.userSelect = '';
+      document.removeEventListener('mousemove', onMove);
+      document.removeEventListener('mouseup', onUp);
+    };
+
+    document.addEventListener('mousemove', onMove);
+    document.addEventListener('mouseup', onUp);
+  });
+</script>
+</body>
+</html>
