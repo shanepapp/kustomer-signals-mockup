@@ -544,6 +544,106 @@
     .view-all-btn:hover { background: var(--blue-light); border-color: var(--blue); }
 
     /* ── ALL CONVERSATIONS OVERLAY ── */
+    /* ── CONVERSATION DETAIL OVERLAY ── */
+    .convo-detail-overlay {
+      display: none;
+      position: absolute; inset: 0;
+      background: var(--white);
+      flex-direction: column;
+      z-index: 30;
+    }
+    .convo-detail-overlay.visible { display: flex; }
+    .convo-detail-header {
+      display: flex; align-items: center; gap: 10px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .convo-detail-title {
+      font-size: 12px; font-weight: 700; color: var(--text-primary);
+      flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .convo-detail-thread {
+      flex: 1; overflow-y: auto;
+      padding: 14px 16px;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .msg { display: flex; flex-direction: column; gap: 3px; }
+    .msg-meta {
+      display: flex; align-items: center; gap: 5px;
+      font-size: 10px; color: var(--text-muted);
+    }
+    .msg-meta .avatar-xs { flex-shrink: 0; }
+    .msg-bubble {
+      font-size: 11px; line-height: 1.55; color: var(--text-primary);
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 0 8px 8px 8px;
+      padding: 8px 10px;
+    }
+    .msg.agent .msg-bubble {
+      background: var(--blue-light); border-color: #d0d9fb;
+      border-radius: 8px 8px 8px 0;
+      color: #1a1d2e;
+    }
+    .msg.agent .msg-meta { flex-direction: row-reverse; }
+    .msg.agent { align-items: flex-end; }
+
+    /* ── REPLY EDITOR ── */
+    .reply-editor {
+      border-top: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .reply-editor-breadcrumb {
+      display: flex; align-items: center; gap: 6px;
+      padding: 8px 12px 4px;
+      font-size: 10px; font-weight: 600; color: var(--text-secondary);
+      border-bottom: 1px solid var(--border-light);
+    }
+    .reply-editor-breadcrumb svg { width: 13px; height: 13px; color: #2ec4b6; }
+    .reply-editor-breadcrumb .arrow { color: var(--text-muted); }
+    .reply-editor-body {
+      padding: 8px 12px 4px;
+    }
+    .reply-editor-textarea {
+      width: 100%; border: none; outline: none; resize: none;
+      font-size: 12px; line-height: 1.5; color: var(--text-primary);
+      font-family: inherit; background: transparent;
+      min-height: 64px;
+    }
+    .reply-editor-textarea::placeholder { color: var(--text-muted); }
+    .reply-editor-toolbar {
+      display: flex; align-items: center;
+      padding: 6px 10px;
+      gap: 2px;
+    }
+    .toolbar-btn {
+      width: 24px; height: 24px;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 4px; border: none; background: transparent;
+      cursor: pointer; color: var(--text-muted);
+      font-size: 11px; font-weight: 700;
+      transition: background .12s, color .12s;
+    }
+    .toolbar-btn:hover { background: var(--bg); color: var(--text-primary); }
+    .toolbar-btn svg { width: 13px; height: 13px; }
+    .toolbar-sep {
+      width: 1px; height: 14px; background: var(--border);
+      margin: 0 3px; flex-shrink: 0;
+    }
+    .toolbar-spacer { flex: 1; }
+    .reply-send-btn {
+      display: flex; align-items: center; gap: 5px;
+      padding: 5px 12px; border-radius: 6px;
+      background: var(--bg); border: 1px solid var(--border);
+      font-size: 11px; font-weight: 700; color: var(--text-muted);
+      cursor: default;
+    }
+    .reply-send-btn.active {
+      background: var(--blue); border-color: var(--blue);
+      color: white; cursor: pointer;
+    }
+    .reply-send-btn svg { width: 11px; height: 11px; }
+
     .all-convos-overlay {
       display: none;
       position: absolute; inset: 0;
@@ -946,7 +1046,7 @@
         <span class="open-issues-count" style="margin-left:auto; font-size:9px;">2 open · 1 snoozed</span>
       </div>
 
-      <div class="issue-row">
+      <div class="issue-row" onclick="openConvoDetail('dg')">
         <div class="issue-row-top">
           <span class="issue-title">Re: Closed conversations by DG with no conversation type</span>
         </div>
@@ -960,7 +1060,7 @@
         </div>
       </div>
 
-      <div class="issue-row">
+      <div class="issue-row" onclick="openConvoDetail('chat')">
         <div class="issue-row-top">
           <span class="issue-title">Messages in chat send twice</span>
         </div>
@@ -974,7 +1074,7 @@
         </div>
       </div>
 
-      <div class="issue-row">
+      <div class="issue-row" onclick="openConvoDetail('invoice')">
         <div class="issue-row-top">
           <span class="issue-title">Re: Kustomer Invoice INV00034567 is attached</span>
         </div>
@@ -1166,7 +1266,7 @@
       <!-- open/snoozed -->
       <div class="ac-section-label" data-section="open snoozed">Open &amp; Snoozed</div>
 
-      <div class="ac-row" data-status="open">
+      <div class="ac-row" data-status="open" onclick="openConvoDetail(this.querySelector('.ac-title').textContent.trim())">
         <div class="ac-row-main">
           <div class="ac-title">Re: Closed conversations by DG with no conversation type</div>
           <div class="ac-meta">
@@ -1177,7 +1277,7 @@
         <span class="breach-pill">⚑ Breached</span>
       </div>
 
-      <div class="ac-row" data-status="open">
+      <div class="ac-row" data-status="open" onclick="openConvoDetail(this.querySelector('.ac-title').textContent.trim())">
         <div class="ac-row-main">
           <div class="ac-title">Messages in chat send twice</div>
           <div class="ac-meta">
@@ -1188,7 +1288,7 @@
         <span class="open-pill">Open</span>
       </div>
 
-      <div class="ac-row" data-status="snoozed">
+      <div class="ac-row" data-status="snoozed" onclick="openConvoDetail(this.querySelector('.ac-title').textContent.trim())">
         <div class="ac-row-main">
           <div class="ac-title">Re: Kustomer Invoice INV00034567 is attached</div>
           <div class="ac-meta">
@@ -1205,7 +1305,7 @@
       <!-- resolved -->
       <div class="ac-section-label" data-section="resolved" style="margin-top:10px;">Resolved</div>
 
-      <div class="ac-row" data-status="resolved">
+      <div class="ac-row" data-status="resolved" onclick="openConvoDetail(this.querySelector('.ac-title').textContent.trim())">
         <div class="ac-row-main">
           <div class="ac-title">CSAT surveys are not being sent to chats originate</div>
           <div class="ac-meta"><div class="avatar-xs" style="background:#e07a5f">NJ</div> Nick J. · 43d ago</div>
@@ -1213,7 +1313,7 @@
         <span class="chip-resolved">Resolved</span>
       </div>
 
-      <div class="ac-row" data-status="resolved">
+      <div class="ac-row" data-status="resolved" onclick="openConvoDetail(this.querySelector('.ac-title').textContent.trim())">
         <div class="ac-row-main">
           <div class="ac-title">Wondering why our queue volume is different</div>
           <div class="ac-meta"><div class="avatar-xs" style="background:#a8dadc">A</div> Amanda · 55d ago</div>
@@ -1221,7 +1321,7 @@
         <span class="chip-resolved">Resolved</span>
       </div>
 
-      <div class="ac-row" data-status="resolved">
+      <div class="ac-row" data-status="resolved" onclick="openConvoDetail(this.querySelector('.ac-title').textContent.trim())">
         <div class="ac-row-main">
           <div class="ac-title">When does the Assistant ID for a customer assistant...</div>
           <div class="ac-meta"><div class="avatar-xs" style="background:#5c6bc0">HA</div> Hugo A. · 79d ago</div>
@@ -1229,7 +1329,7 @@
         <span class="chip-resolved">Resolved</span>
       </div>
 
-      <div class="ac-row" data-status="resolved">
+      <div class="ac-row" data-status="resolved" onclick="openConvoDetail(this.querySelector('.ac-title').textContent.trim())">
         <div class="ac-row-main">
           <div class="ac-title">Re: Kustomer Invoice INV00035353 is attached</div>
           <div class="ac-meta"><div class="avatar-xs" style="background:#f9c74f; color:#333">CJ</div> Cortni J. · 56d ago</div>
@@ -1237,7 +1337,7 @@
         <span class="chip-resolved">Resolved</span>
       </div>
 
-      <div class="ac-row" data-status="resolved">
+      <div class="ac-row" data-status="resolved" onclick="openConvoDetail(this.querySelector('.ac-title').textContent.trim())">
         <div class="ac-row-main">
           <div class="ac-title">Hi there — wondering why some emails are not being received</div>
           <div class="ac-meta"><div class="avatar-xs" style="background:#9b5de5">J</div> Judee · 91d ago</div>
@@ -1245,7 +1345,7 @@
         <span class="chip-resolved">Resolved</span>
       </div>
 
-      <div class="ac-row" data-status="resolved">
+      <div class="ac-row" data-status="resolved" onclick="openConvoDetail(this.querySelector('.ac-title').textContent.trim())">
         <div class="ac-row-main">
           <div class="ac-title">Acme, Inc. | UI Issue</div>
           <div class="ac-meta"><div class="avatar-xs" style="background:#5c6bc0">HA</div> Hugo A. · 87d ago</div>
@@ -1253,7 +1353,7 @@
         <span class="chip-resolved">Resolved</span>
       </div>
 
-      <div class="ac-row" data-status="resolved">
+      <div class="ac-row" data-status="resolved" onclick="openConvoDetail(this.querySelector('.ac-title').textContent.trim())">
         <div class="ac-row-main">
           <div class="ac-title">Hi team — we're seeing an issue with chats being dropped</div>
           <div class="ac-meta"><div class="avatar-xs" style="background:#a8dadc">A</div> Amanda · 53d ago</div>
@@ -1261,7 +1361,7 @@
         <span class="chip-resolved">Resolved</span>
       </div>
 
-      <div class="ac-row" data-status="resolved">
+      <div class="ac-row" data-status="resolved" onclick="openConvoDetail(this.querySelector('.ac-title').textContent.trim())">
         <div class="ac-row-main">
           <div class="ac-title">Hello there, is there any business rule reporting?</div>
           <div class="ac-meta"><div class="avatar-xs" style="background:#6c757d">KS</div> Kustomer Support · 78d ago</div>
@@ -1269,7 +1369,7 @@
         <span class="chip-resolved">Resolved</span>
       </div>
 
-      <div class="ac-row" data-status="resolved">
+      <div class="ac-row" data-status="resolved" onclick="openConvoDetail(this.querySelector('.ac-title').textContent.trim())">
         <div class="ac-row-main">
           <div class="ac-title">Microphone Usage Bug</div>
           <div class="ac-meta"><div class="avatar-xs" style="background:#4cc9f0">TP</div> Tiffany P. · 103d ago</div>
@@ -1277,7 +1377,7 @@
         <span class="chip-resolved">Resolved</span>
       </div>
 
-      <div class="ac-row" data-status="resolved">
+      <div class="ac-row" data-status="resolved" onclick="openConvoDetail(this.querySelector('.ac-title').textContent.trim())">
         <div class="ac-row-main">
           <div class="ac-title">Email did not come through to Kustomer platform</div>
           <div class="ac-meta"><div class="avatar-xs" style="background:#a8dadc">A</div> Amanda · 113d ago</div>
@@ -1287,10 +1387,179 @@
 
     </div>
   </div>
+
+  <!-- CONVERSATION DETAIL OVERLAY -->
+  <div class="convo-detail-overlay" id="convoDetailOverlay">
+    <div class="convo-detail-header">
+      <button class="back-btn" id="convoDetailBack" onclick="closeConvoDetail()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+        Back
+      </button>
+      <span class="convo-detail-title" id="convoDetailTitle"></span>
+    </div>
+    <div class="convo-detail-thread" id="convoDetailThread"></div>
+    <div class="reply-editor">
+      <div class="reply-editor-breadcrumb">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+        Agent Chat
+        <span class="arrow">→</span>
+        Customer Web Chat
+      </div>
+      <div class="reply-editor-body">
+        <textarea class="reply-editor-textarea" id="replyTextarea" placeholder="Send a message..." oninput="updateSendBtn()"></textarea>
+      </div>
+      <div class="reply-editor-toolbar">
+        <!-- left tools -->
+        <button class="toolbar-btn" title="Emoji">😊</button>
+        <button class="toolbar-btn" title="GIF" style="font-size:9px; font-weight:800; letter-spacing:-.5px;">GIF</button>
+        <button class="toolbar-btn" title="Variable">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></svg>
+        </button>
+        <button class="toolbar-btn" title="Code">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+        </button>
+        <button class="toolbar-btn" title="Attachment">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/></svg>
+        </button>
+        <button class="toolbar-btn" title="Image">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+        </button>
+        <button class="toolbar-btn" title="Link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>
+        </button>
+        <div class="toolbar-sep"></div>
+        <button class="toolbar-btn" title="Bold" style="font-weight:800;">B</button>
+        <button class="toolbar-btn" title="Italic" style="font-style:italic;">I</button>
+        <button class="toolbar-btn" title="Ordered list">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/><path d="M4 10H6"/><path d="M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg>
+        </button>
+        <button class="toolbar-btn" title="Unordered list">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="9" y1="6" x2="20" y2="6"/><line x1="9" y1="12" x2="20" y2="12"/><line x1="9" y1="18" x2="20" y2="18"/><circle cx="4" cy="6" r="1" fill="currentColor"/><circle cx="4" cy="12" r="1" fill="currentColor"/><circle cx="4" cy="18" r="1" fill="currentColor"/></svg>
+        </button>
+        <button class="toolbar-btn" title="Undo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 00-4-4H4"/></svg>
+        </button>
+        <button class="toolbar-btn" title="Redo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 14 20 9 15 4"/><path d="M4 20v-7a4 4 0 014-4h12"/></svg>
+        </button>
+        <div class="toolbar-spacer"></div>
+        <!-- right tools -->
+        <button class="toolbar-btn" title="Voice">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+        </button>
+        <button class="toolbar-btn" title="Discard" onclick="discardReply()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+        </button>
+        <button class="toolbar-btn" title="More">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+        </button>
+        <div class="toolbar-sep"></div>
+        <button class="reply-send-btn" id="replySubmitBtn" onclick="submitReply()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          Send
+        </button>
+      </div>
+    </div>
+  </div>
+
 </div>
 </aside>
 
 <script>
+  /* ── CONVERSATION DATA ── */
+  const CONVOS = {
+    dg: {
+      title: 'Re: Closed conversations by DG with no conversation type',
+      messages: [
+        { from: 'customer', name: 'Pam Halpert', avatar: 'PH', color: '#e07a5f', time: '18d ago', text: 'Hi team — we\'re noticing that conversations initiated through Digital Genius are being marked as done without a conversation type selected. Is there a configuration we\'re missing?' },
+        { from: 'agent',    name: 'Hugo A.',     avatar: 'HA', color: '#5c6bc0', time: '18d ago', text: 'Hi Pam, thanks for flagging this. The issue is that DG closes conversations before the type gets set. I\'ve created a business rule to require conversation type selection before any DG-initiated chat can be marked done. I\'ll also provide a bulk action query so you can retroactively update older ones.' },
+        { from: 'customer', name: 'Pam Halpert', avatar: 'PH', color: '#e07a5f', time: '17d ago', text: 'That\'s helpful, thank you. Can you share the search query for the bulk update?' },
+        { from: 'agent',    name: 'Hugo A.',     avatar: 'HA', color: '#5c6bc0', time: '17d ago', text: 'Of course — use this in bulk actions: channel:chat AND source:digital_genius AND conversationType:null. Let me know if you run into any issues applying it.' },
+        { from: 'customer', name: 'Pam Halpert', avatar: 'PH', color: '#e07a5f', time: '4d ago',  text: 'We\'re still waiting on the engineering update on the satisfaction response endpoints. Any status there?' },
+      ]
+    },
+    chat: {
+      title: 'Messages in chat send twice',
+      messages: [
+        { from: 'customer', name: 'Pam Halpert', avatar: 'PH', color: '#e07a5f', time: '4d ago', text: 'Hey team — happy Friday! We\'re seeing messages in chat being sent twice. Customers are getting duplicate responses from agents. Is this a known issue?' },
+        { from: 'agent',    name: 'Nick J.',     avatar: 'NJ', color: '#43aa8b', time: '4d ago', text: 'Hi Pam, happy Friday! I\'m looking into this now. Can you share the conversation IDs where this occurred? Also, is this happening across all channels or only web chat?' },
+        { from: 'customer', name: 'Pam Halpert', avatar: 'PH', color: '#e07a5f', time: '4d ago', text: 'Seems to be only in web chat. I\'ll grab some IDs — give me a moment.' },
+        { from: 'customer', name: 'Pam Halpert', avatar: 'PH', color: '#e07a5f', time: '4d ago', text: 'Here are three examples: #882341, #882356, #882401. All happened in the last two hours.' },
+        { from: 'agent',    name: 'Nick J.',     avatar: 'NJ', color: '#43aa8b', time: '3d ago', text: 'Thanks Pam. I\'ve flagged these to engineering. Preliminary investigation points to a race condition in the message delivery queue. I\'ll follow up as soon as we have a fix timeline.' },
+      ]
+    },
+    invoice: {
+      title: 'Re: Kustomer Invoice INV00034567 is attached',
+      messages: [
+        { from: 'customer', name: 'Pam Halpert', avatar: 'PH', color: '#e07a5f', time: '7d ago', text: 'Hi — I\'m following up on invoice INV00034567 for $49,688.83 which was due 3/2/2026. Can you provide an update?' },
+        { from: 'agent',    name: 'Josh E.',     avatar: 'JE', color: '#f4a261', time: '7d ago', text: 'Hi Pam, thank you for reaching out. I\'ve logged your inquiry and am assigning a billing specialist to investigate INV00034567. You should hear back within 1 business day.' },
+        { from: 'customer', name: 'Pam Halpert', avatar: 'PH', color: '#e07a5f', time: '6d ago', text: 'Appreciate the quick response. Please let us know as soon as there\'s an update — this is overdue and our finance team is asking.' },
+        { from: 'agent',    name: 'Josh E.',     avatar: 'JE', color: '#f4a261', time: '6d ago', text: 'Understood — I\'ve flagged the urgency to billing and will follow up with an update by EOD tomorrow.' },
+      ]
+    },
+  };
+
+  const TITLE_TO_KEY = {};
+  Object.entries(CONVOS).forEach(([k, v]) => { TITLE_TO_KEY[v.title] = k; });
+
+  function msgHTML(m) {
+    return `
+      <div class="msg ${m.from}">
+        <div class="msg-meta">
+          <div class="avatar-xs" style="background:${m.color}">${m.avatar}</div>
+          <span>${m.name}</span>
+          <span style="color:var(--text-muted)">· ${m.time}</span>
+        </div>
+        <div class="msg-bubble">${m.text}</div>
+      </div>`;
+  }
+
+  let detailOrigin = 'signals';
+
+  function openConvoDetail(keyOrTitle) {
+    detailOrigin = document.getElementById('allConvosOverlay').classList.contains('visible')
+      ? 'allConvos' : 'signals';
+
+    const key = CONVOS[keyOrTitle] ? keyOrTitle : TITLE_TO_KEY[keyOrTitle];
+    const convo = key ? CONVOS[key] : null;
+
+    document.getElementById('convoDetailTitle').textContent = convo ? convo.title : keyOrTitle;
+
+    const thread = document.getElementById('convoDetailThread');
+    thread.innerHTML = convo
+      ? convo.messages.map(msgHTML).join('')
+      : `<div style="padding:20px;text-align:center;color:var(--text-muted);font-size:12px;">Conversation history not available in preview.</div>`;
+
+    requestAnimationFrame(() => { thread.scrollTop = thread.scrollHeight; });
+    document.getElementById('replyTextarea').value = '';
+    document.getElementById('replySubmitBtn').classList.remove('active');
+    document.getElementById('convoDetailOverlay').classList.add('visible');
+  }
+
+  function closeConvoDetail() {
+    document.getElementById('convoDetailOverlay').classList.remove('visible');
+  }
+
+  function updateSendBtn() {
+    const hasText = document.getElementById('replyTextarea').value.trim().length > 0;
+    document.getElementById('replySubmitBtn').classList.toggle('active', hasText);
+  }
+
+  function discardReply() {
+    document.getElementById('replyTextarea').value = '';
+    updateSendBtn();
+  }
+
+  function submitReply() {
+    const ta = document.getElementById('replyTextarea');
+    if (!ta.value.trim()) return;
+    const thread = document.getElementById('convoDetailThread');
+    thread.innerHTML += msgHTML({ from: 'agent', name: 'You', avatar: 'SP', color: '#e8a87c', time: 'Just now', text: ta.value.trim() });
+    ta.value = '';
+    updateSendBtn();
+    requestAnimationFrame(() => { thread.scrollTop = thread.scrollHeight; });
+  }
+
   function toggleCard(id) {
     document.getElementById(id).classList.toggle('open');
   }
