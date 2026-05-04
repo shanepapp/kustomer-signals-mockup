@@ -858,7 +858,7 @@
           <div class="convo-card-meta">
             <span class="chip chip-gray">chat settings</span>
             <span class="chip chip-gray">conversation type</span>
-            <span class="chip chip-blue">Zephyr AI</span>
+            <span class="chip chip-blue">chatbot integration</span>
             <span class="chip chip-gray">business rule</span>
           </div>
         </div>
@@ -866,7 +866,7 @@
       </div>
       <div class="convo-card-body">
         <ul>
-          <li>Inquired about configuration to ensure conversation type selection before marking conversations as done for Zephyr AI chats</li>
+          <li>Inquired about configuration to ensure conversation type selection before marking conversations as done for third-party chatbot chats</li>
           <li>Agent investigated automation causing conversations to be marked done without conversation type selection and implemented a business rule workaround</li>
           <li>Provided search query and bulk action instructions for handling previous conversations and confirmed business rule functionality</li>
           <li>Conversation resolved; their tone was neutral and professional throughout</li>
@@ -893,7 +893,7 @@
           <div class="convo-card-title">CSAT surveys are not being sent to chats originate</div>
           <div class="convo-card-meta">
             <span class="chip chip-blue">CSAT surveys</span>
-            <span class="chip chip-gray">Zephyr AI</span>
+            <span class="chip chip-gray">chatbot integration</span>
             <span class="chip chip-gray">AI-to-Kustomer</span>
             <span class="chip chip-gray">implementation changes</span>
           </div>
@@ -902,7 +902,7 @@
       </div>
       <div class="convo-card-body">
         <ul>
-          <li>Inquired about CSAT surveys not being sent for chats initiated through the Zephyr AI chatbot, concerned about the impact of missing data on their business</li>
+          <li>Inquired about CSAT surveys not being sent for chats initiated through the third-party chatbot, concerned about the impact of missing data on their business</li>
           <li>Agent provided troubleshooting steps, connected them with a live agent for further configuration support, and shared a guide for implementing the AI-to-Kustomer handoff</li>
           <li>A call was scheduled with relevant parties to discuss the implementation of recommended changes</li>
           <li>Tone remained neutral throughout the conversation</li>
@@ -1157,7 +1157,7 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
           Support Pattern
         </div>
-        <p class="sig-para">Recent tickets concentrate on chatbot configuration and integration stability. Multiple conversations involve cross-functional coordination with Zephyr AI, suggesting dependency on third-party API reliability.</p>
+        <p class="sig-para">Recent tickets concentrate on chatbot configuration and integration stability. Multiple conversations involve cross-functional coordination with a third-party chatbot partner, highlighting a dependency on external API reliability.</p>
 
         <div class="sig-subhead">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
@@ -1471,10 +1471,10 @@
     dg: {
       title: 'Re: Closed conversations by DG with no conversation type',
       messages: [
-        { from: 'customer', name: 'Pam Halpert', avatar: 'PH', color: '#e07a5f', time: '18d ago', text: 'Hi team — we\'re noticing that conversations initiated through Zephyr AI are being marked as done without a conversation type selected. Is there a configuration we\'re missing?' },
+        { from: 'customer', name: 'Pam Halpert', avatar: 'PH', color: '#e07a5f', time: '18d ago', text: 'Hi team — we\'re noticing that conversations initiated through our chatbot integration are being marked as done without a conversation type selected. Is there a configuration we\'re missing?' },
         { from: 'agent',    name: 'Hugo A.',     avatar: 'HA', color: '#5c6bc0', time: '18d ago', text: 'Hi Pam, thanks for flagging this. The issue is that DG closes conversations before the type gets set. I\'ve created a business rule to require conversation type selection before any DG-initiated chat can be marked done. I\'ll also provide a bulk action query so you can retroactively update older ones.' },
         { from: 'customer', name: 'Pam Halpert', avatar: 'PH', color: '#e07a5f', time: '17d ago', text: 'That\'s helpful, thank you. Can you share the search query for the bulk update?' },
-        { from: 'agent',    name: 'Hugo A.',     avatar: 'HA', color: '#5c6bc0', time: '17d ago', text: 'Of course — use this in bulk actions: channel:chat AND source:zephyr_ai AND conversationType:null. Let me know if you run into any issues applying it.' },
+        { from: 'agent',    name: 'Hugo A.',     avatar: 'HA', color: '#5c6bc0', time: '17d ago', text: 'Of course — use this in bulk actions: channel:chat AND source:chatbot_integration AND conversationType:null. Let me know if you run into any issues applying it.' },
         { from: 'customer', name: 'Pam Halpert', avatar: 'PH', color: '#e07a5f', time: '4d ago',  text: 'We\'re still waiting on the engineering update on the satisfaction response endpoints. Any status there?' },
       ]
     },
